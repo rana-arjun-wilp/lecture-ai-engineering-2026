@@ -81,6 +81,29 @@ def get_lecture_summary(lecture: int) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def make_quiz(lecture: int) -> str:
+    """Pick one term from the given lecture and return a review question and its answer.
+
+    Use when asked for a quiz or review question for a specific lecture number,
+    such as "Give me a quiz question for Lecture 2". Returns an error message if
+    the lecture number has no terms in the glossary.
+    """
+    import random
+    glossary = load_glossary()
+    terms = [e for e in glossary if e["lecture"] == lecture]
+    if not terms:
+        available = sorted({e["lecture"] for e in glossary})
+        return json.dumps({
+            "error": f"No terms found for lecture {lecture}. Available lectures with terms: {available}"
+        }, ensure_ascii=False)
+    entry = random.choice(terms)
+    return json.dumps({
+        "question": f'What does "{entry["term"]}" mean?',
+        "answer": entry["definition"],
+        "lecture": entry["lecture"],
+    }, ensure_ascii=False)
+
+
 def search_materials(query: str) -> str:
     """第1〜3回の本講義資料を検索し、関連ページの本文・タイトル・ページ番号を返す。
 
